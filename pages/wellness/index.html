@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#FFFFFF"/>
+  <title>百医可依 · 养生保健</title>
+  <link rel="stylesheet" href="../../assets/css/service-directory.css"/>
+</head>
+<body class="theme-wellness">
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="ic-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+      <symbol id="ic-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v5.5M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="ic-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></symbol>
+      <symbol id="ic-mini" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- 1. 原生导航栏及城市入口 -->
+    <header class="top-nav-wrap">
+      <div class="top-nav">
+        <div class="nav-left">
+          <button class="nav-back" id="btnBackHome" type="button" aria-label="返回首页">
+            <svg><use href="#ic-back"/></svg>
+          </button>
+          <button class="nav-city" id="btnCity" type="button" aria-label="切换城市">
+            <span id="cityLabel">成都</span>
+            <svg><use href="#ic-down"/></svg>
+          </button>
+        </div>
+        <h1 class="nav-title">养生保健</h1>
+        <div class="nav-right">
+          <div class="capsule" aria-hidden="true">
+            <svg><use href="#ic-dots"/></svg>
+            <i></i>
+            <svg><use href="#ic-mini"/></svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 搜索框（支持项目级精准检索，与医疗域严格隔离） -->
+    <div class="search-header">
+      <form class="search-box" id="searchForm" role="search">
+        <svg class="ico-search" aria-hidden="true"><use href="#ic-search"/></svg>
+        <input
+          id="searchInput"
+          type="search"
+          autocomplete="off"
+          aria-label="搜索养生项目或服务机构"
+          placeholder="搜索肩颈、温和灸、泡脚或门店"
+        />
+        <button class="search-clear" id="btnSearchClear" type="button" hidden aria-label="清空搜索">
+          <svg><use href="#ic-close"/></svg>
+        </button>
+        <button class="search-submit" type="submit">搜索</button>
+      </form>
+    </div>
+
+    <!-- 非医疗服务属性声明 -->
+    <div class="non-medical-banner" role="note" aria-label="非医疗服务说明">
+      <svg aria-hidden="true"><use href="#ic-info"/></svg>
+      <span>本专区展示非医疗养生保健服务，不提供疾病诊断和治疗服务。</span>
+    </div>
+
+    <!-- 3-4. 纯白吸顶导航：三段式单层 8 分类（左侧固定「全部」+ 中间安全边距横向滚动 + 右侧柔灰圆箭头支持原位两排展开）+ 无框文字快捷筛选 -->
+    <section class="sticky-controls" id="stickyControls" aria-label="养生分类与筛选">
+      <div class="l1-row is-flat" id="wellnessL1Row">
+        <button class="l1-tab l1-all-fixed is-active" id="btnL1All" type="button" role="tab" aria-selected="true" data-cat-id="all">全部</button>
+        <div class="l1-scroll" id="l1Scroll" role="tablist" aria-label="养生单层分类"></div>
+        <div class="l1-flat-expanded" id="l1FlatExpanded" hidden role="tablist" aria-label="全部养生分类"></div>
+        <div class="l1-flat-toggle-wrap">
+          <button class="l1-flat-toggle" id="btnFlatToggle" type="button" aria-expanded="false" aria-controls="l1FlatExpanded" aria-label="展开全部养生分类">
+            <svg aria-hidden="true"><use href="#ic-down"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-row is-v12" aria-label="快捷筛选">
+        <button class="filter-pill" id="btnTodayOnly" type="button" aria-pressed="false">
+          <span>今日可约</span>
+        </button>
+        <button class="filter-pill" id="btnWeekendOnly" type="button" aria-pressed="false">
+          <span>周末可约</span>
+        </button>
+        <button class="filter-pill" id="btnDistanceSort" type="button" aria-pressed="false">
+          <span>距离优先</span>
+        </button>
+        <button class="filter-pill is-more" id="btnMoreFilter" type="button" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#ic-filter"/></svg>
+          <span>筛选</span>
+          <span class="filter-dot" id="moreFilterDot" hidden></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. 已选条件条 + 全宽养生项目结果列表 -->
+    <main class="list-main" id="listMain">
+      <div class="list-anchor" id="listAnchor"></div>
+
+      <div class="active-filters-bar" id="activeFiltersBar" hidden aria-label="已选条件">
+        <div class="active-filter-chips" id="activeFilterChips"></div>
+        <button class="cond-clear-all" id="btnClearAllFilters" type="button">全部清除</button>
+      </div>
+
+      <div class="result-list" id="projectList" aria-live="polite"></div>
+
+      <div class="proto-note" id="protoNote">
+        <span>非医疗养生保健服务，不提供疾病诊断与治疗</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- 养生项目详情与预约子视图（不卸载列表，返回恢复原筛选条件与滚动位置） -->
+  <div class="detail-view" id="detailView" hidden role="dialog" aria-modal="true" aria-labelledby="detailPageTitle">
+    <div class="detail-shell">
+      <div class="detail-nav-wrap">
+        <div class="top-nav">
+          <div class="nav-left">
+            <button class="nav-back" id="btnDetailBack" type="button" aria-label="返回项目列表">
+              <svg><use href="#ic-back"/></svg>
+            </button>
+          </div>
+          <h2 class="nav-title" id="detailPageTitle">养生项目详情</h2>
+          <div class="nav-right">
+            <div class="capsule" aria-hidden="true">
+              <svg><use href="#ic-dots"/></svg>
+              <i></i>
+              <svg><use href="#ic-mini"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-scroll" id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- 辅助底部弹层（筛选、城市切换、定位授权与预约确认） -->
+  <div class="overlay" id="overlay" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-head">
+        <h2 id="sheetTitle"></h2>
+        <button class="sheet-close" id="btnSheetClose" type="button" aria-label="关闭">
+          <svg><use href="#ic-close"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="../../assets/js/runtime-config.js"></script>
+  <script src="../../assets/js/catalog-v2-data.js"></script>
+  <script src="../../assets/js/booking-availability-service.js"></script>
+  <script src="../../assets/js/service-data-adapter.js"></script>
+  <script src="../../assets/js/service-search-controller.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // 统一服务类别占位图（无真实审核项目图片时使用，绝不冒充实际服务现场）
+    function buildCategoryPlaceholderDataUri(catName) {
+      var label = String(catName || '养生保健').slice(0, 4);
+      var svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 236">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EEF6F8"/><stop offset="100%" stop-color="#E0F2F6"/></linearGradient></defs>' +
+          '<rect width="192" height="236" fill="url(#g)"/>' +
+          '<circle cx="96" cy="96" r="34" fill="#FFFFFF" fill-opacity="0.78" stroke="#69A9B5" stroke-width="2"/>' +
+          '<path d="M96 74c12 10 17 21 17 31a17 17 0 0 1-34 0c0-10 5-21 17-31Z" fill="none" stroke="#266A7A" stroke-width="2.4" stroke-linejoin="round"/>' +
+          '<path d="M96 86v26" stroke="#266A7A" stroke-width="2" stroke-linecap="round"/>' +
+          '<text x="96" y="160" text-anchor="middle" font-size="16" font-weight="600" fill="#266A7A" font-family="sans-serif">' + label + '</text>' +
+          '<text x="96" y="182" text-anchor="middle" font-size="12" fill="#5D777E" font-family="sans-serif">养生保健</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // 明确区分实际价格与参考价格及计价单位，绝不将缺失价格展示为 0 元
+    function formatPriceParts(proj) {
+      var hasValidPrice = typeof proj.priceYuan === 'number' && isFinite(proj.priceYuan) && proj.priceYuan > 0;
+      var unit = proj.priceUnit || (proj.packageCount > 1 ? (proj.packageCount + '次') : '次');
+      if (!hasValidPrice) {
+        return { main: '门店报价', unit: '', label: '价格以门店为准', isMissing: true };
+      }
+      if (proj.priceType === 'actual') {
+        return { main: '¥' + proj.priceYuan, unit: '/' + unit, label: '实付价', isMissing: false };
+      }
+      return { main: '¥' + proj.priceYuan, unit: '/' + unit, label: '参考价', isMissing: false };
+    }
+
+    function formatPromoNotes(proj) {
+      var tags = [];
+      if (proj.promoTag) tags.push({ text: proj.promoTag, isPromo: true });
+      if (proj.giftService) tags.push({ text: proj.giftService, isPromo: false });
+      return tags;
+    }
+
+    function renderProjectDetailView(proj, ctx) {
+      var esc = ctx.esc;
+      var storeLine = [proj.institutionName, proj.storeName, proj.distanceText].filter(Boolean).join(' · ');
+      var stepsHtml = (proj.serviceSteps || []).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('');
+      var price = formatPriceParts(proj);
+      var primaryCatName = (proj.categoryNames && proj.categoryNames[0]) || '养生保健';
+      var fallbackUri = buildCategoryPlaceholderDataUri(primaryCatName);
+      var coverSrc = proj.coverImageUrl || fallbackUri;
+      var promoTags = formatPromoNotes(proj);
+      var promoRowHtml = promoTags.length
+        ? '<dt>服务说明</dt><dd>' + esc(promoTags.map(function (t) { return t.text; }).join(' · ') + (proj.promoCondition ? ('（' + proj.promoCondition + '）') : '')) + '</dd>'
+        : '';
+
+      var slotsHtml = proj.slots.length
+        ? proj.slots.map(function (sl) {
+            var full = sl.remainingCount <= 0;
+            var expired = !full && sl.isValidNow === false;
+            var disabled = full || expired;
+            var displayLabel = sl.detailFullLabel || (sl.dateLabel + ' ' + sl.timeLabel);
+            var statusNote = full
+              ? '该时段已约满'
+              : (expired ? '已过预约截止时间' : ('可约名额 ' + sl.remainingCount + ' 席'));
+            var btnTxt = full ? '已约满' : (expired ? '已截止' : '预约');
+            return (
+              '<div class="slot-row">' +
+                '<div class="slot-row-info">' +
+                  '<strong>' + esc(displayLabel) + '</strong>' +
+                  '<small>' + statusNote + '</small>' +
+                '</div>' +
+                '<button class="slot-book-btn' + (disabled ? ' is-full' : '') + '" type="button" ' +
+                  (disabled ? 'disabled' : 'data-book-slot="' + esc(sl.slotId) + '" data-slot-rem="' + sl.remainingCount + '" data-slot-label="' + esc(displayLabel) + '" data-institution-id="' + esc(proj.institutionId || '') + '" data-project-id="' + esc(proj.projectId || '') + '"') + '>' +
+                  btnTxt +
+                '</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="empty-state" style="padding:18px 14px"><h3>暂无可预约时段</h3><p>请稍后关注该门店最新开放时间。</p></div>';
+
+      ctx.setDetailHtml(
+        '<div class="non-medical-banner" style="margin:0">' +
+          '<svg aria-hidden="true"><use href="#ic-info"/></svg>' +
+          '<span>本专区展示非医疗养生保健服务，不提供疾病诊断和治疗服务。</span>' +
+        '</div>' +
+        '<section class="detail-card" data-selected-institution-id="' + esc(proj.institutionId || '') + '" data-selected-project-id="' + esc(proj.projectId || '') + '">' +
+          '<div class="detail-cover-lg"><img src="' + esc(coverSrc) + '" alt="' + esc(proj.projectName) + '" onerror="this.onerror=null;this.src=\'' + fallbackUri + '\'"/></div>' +
+          '<h3 style="font-size:18px;margin-bottom:10px">' + esc(proj.projectName) + '</h3>' +
+          '<dl class="detail-kv">' +
+            '<dt>服务机构</dt><dd>' + esc(storeLine) + '</dd>' +
+            '<dt>门店地址</dt><dd>' + esc(ctx.formatSiteAddress(proj)) + '</dd>' +
+            '<dt>服务时长</dt><dd>' + (proj.durationMinutes ? (esc(proj.durationMinutes) + ' 分钟') : esc(proj.durationNote || '以门店配置为准')) + '</dd>' +
+            '<dt>服务价格</dt><dd><strong style="color:var(--brand);font-size:16px">' + esc(price.main + price.unit) + '</strong>（' + esc(price.label) + '）</dd>' +
+            promoRowHtml +
+          '</dl>' +
+        '</section>' +
+        '<section class="detail-card">' +
+          '<h3>主要服务内容</h3>' +
+          '<p class="detail-bio" style="margin-top:0;margin-bottom:8px">' + esc(proj.serviceContent) + '</p>' +
+          (stepsHtml ? '<ol class="step-list">' + stepsHtml + '</ol>' : '') +
+        '</section>' +
+        '<section class="detail-card" id="detailScheduleCard">' +
+          '<h3>已选定项目 · 选择可预约时段</h3>' +
+          '<div class="slot-list">' + slotsHtml + '</div>' +
+        '</section>'
+      );
+    }
+
+    function handleBookingResult(res, ctx) {
+      if (res && res.ok) {
+        if (res.previewOnly) {
+          var notice = res.message || (window.BYKYRuntime && window.BYKYRuntime.getBookingPreviewNotice()) || '当前仅用于流程体验，不会生成真实预约。';
+          ctx.openSheet(
+            '预约流程确认提示',
+            '<div class="loc-prompt-card">' +
+              '<strong>已完成预约流程核验</strong>' +
+              '<div>' + ctx.esc(notice) + '</div>' +
+            '</div>' +
+            '<button class="btn-primary full" type="button" onclick="document.getElementById(\'btnSheetClose\').click()">我知道了</button>'
+          );
+          return;
+        }
+        ctx.markDirty();
+        ctx.closeSheet();
+        var refreshed = ctx.adapter.getSingleWellnessProject(ctx.getActiveDetailKey(), {
+          city: ctx.state.city,
+          district: '全部区域',
+          sortBy: ctx.state.sortBy
+        });
+        if (refreshed) renderProjectDetailView(refreshed, ctx);
+        ctx.showToast(res.remainingCount === 0 ? '预约已提交，该时段已约满' : '预约已提交');
+      } else {
+        ctx.showToast((res && res.message) || '预约失败，请稍后重试');
+      }
+    }
+
+    window.BYKYWellnessPage = window.BYKYSearchController.createServiceSearchPage({
+      domain: 'wellness',
+      categoryMode: 'flat-expandable',
+      enableCategoryPanel: false,
+      listElementId: 'projectList',
+      getItemKey: function (proj) { return proj.projectId; },
+
+      renderItemCard: function (proj, h) {
+        var esc = h.esc;
+        var extraMeta = h.formatSiteExtraMeta(proj);
+        var orgLine = [proj.institutionName, extraMeta].filter(Boolean).join(' · ');
+        var price = formatPriceParts(proj);
+        var durationMeta = proj.durationMinutes
+          ? (price.unit + ' · ' + proj.durationMinutes + '分钟 · ' + price.label)
+          : (price.unit ? (price.unit + ' · ' + price.label) : price.label);
+        var primaryCatName = (proj.categoryNames && proj.categoryNames[0]) || '养生保健';
+        var fallbackUri = buildCategoryPlaceholderDataUri(primaryCatName);
+        var coverSrc = proj.coverImageUrl || fallbackUri;
+        var promoTags = formatPromoNotes(proj);
+        var promoHtml = promoTags.length
+          ? '<div class="well-promo-row">' + promoTags.map(function (t) {
+              return '<span class="well-promo-tag' + (t.isPromo ? ' is-accent' : '') + '">' + esc(t.text) + '</span>';
+            }).join('') + '</div>'
+          : '';
+        var slotCls = proj.hasBookableSlots ? 'well-slot' : 'well-slot is-empty';
+        var slotText = proj.isFilteredRangeFull
+          ? '当前筛选时段已约满'
+          : ((proj.nearestSlot && proj.nearestSlot.formattedLabel) || proj.nearestSlotText || '暂无可预约时段');
+        var isDisabledCta = Boolean(proj.isFilteredRangeFull || !proj.hasBookableSlots);
+        var ctaCls = isDisabledCta ? 'well-cta is-full' : 'well-cta';
+        var ctaLabel = proj.isFilteredRangeFull ? '已约满' : (proj.hasBookableSlots ? '预约' : '查看');
+
+        return (
+          '<div class="well-card-layout" role="button" tabindex="0" data-open-detail="' + esc(proj.projectId) + '" data-institution-id="' + esc(proj.institutionId || '') + '" data-project-id="' + esc(proj.projectId) + '" aria-label="查看' + esc(proj.projectName) + '详情">' +
+            '<div class="well-photo">' +
+              '<img src="' + esc(coverSrc) + '" alt="' + esc(proj.projectName) + '" decoding="async" onerror="this.onerror=null;this.src=\'' + fallbackUri + '\'"/>' +
+            '</div>' +
+            '<div class="well-body">' +
+              '<div class="well-info-top">' +
+                '<h3 class="well-name">' + esc(proj.projectName) + '</h3>' +
+                '<div class="well-org-line">' + esc(orgLine) + '</div>' +
+                promoHtml +
+                '<p class="well-desc">' + esc(proj.serviceContent) + '</p>' +
+              '</div>' +
+              '<div class="well-info-bottom">' +
+                '<div class="' + slotCls + '" data-slot-text>' + esc(slotText) + '</div>' +
+                '<div class="well-action-row">' +
+                  '<div class="well-price"><strong>' + esc(price.main) + '</strong><span>' + esc(durationMeta) + '</span></div>' +
+                  '<button class="' + ctaCls + '" type="button" data-open-schedule="' + esc(proj.projectId) + '" data-institution-id="' + esc(proj.institutionId || '') + '" data-project-id="' + esc(proj.projectId) + '">' + ctaLabel + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      },
+
+      refreshSingleItem: function (projectId, _siteId, queryPayload) {
+        return window.BYKYDataAdapter.refreshWellnessProjectForCard(projectId, queryPayload);
+      },
+
+      onOpenDetail: function (proj, focusSchedule, ctx) {
+        renderProjectDetailView(proj, ctx);
+      },
+
+      onBookSlot: function (slotId, rem, label, ctx) {
+        var esc = ctx.esc;
+        var proj = ctx.adapter.getSingleWellnessProject(ctx.getActiveDetailKey(), {
+          city: ctx.state.city,
+          district: '全部区域',
+          sortBy: ctx.state.sortBy
+        });
+        if (!proj) return;
+        var price = formatPriceParts(proj);
+
+        ctx.openSheet(
+          '确认预约项目',
+          '<div class="loc-prompt-card">' +
+            '<strong>' + esc(proj.projectName) + '</strong>' +
+            '<div>服务门店：' + esc(proj.institutionName + ' · ' + proj.storeName) + '</div>' +
+            '<div>时长与价格：' + (proj.durationMinutes ? (esc(proj.durationMinutes) + '分钟 · ') : '') + esc(price.main + price.unit) + '（' + esc(price.label) + '）</div>' +
+            (proj.promoCondition ? '<div>规则说明：' + esc(proj.promoCondition) + '</div>' : '') +
+            '<div>预约时段：' + esc(label) + '（剩余 ' + rem + ' 席）</div>' +
+          '</div>' +
+          '<p class="sheet-subnote" style="margin-top:10px">确认前将重新核验号源、价格、优惠资格与预约规则；列表中显示的可预约时间不构成号源锁定。</p>' +
+          '<button class="btn-primary full" type="button" data-confirm-book="' + esc(slotId) + '" data-confirm-rem="' + rem + '" data-institution-id="' + esc(proj.institutionId || '') + '" data-project-id="' + esc(proj.projectId || '') + '">确认预约</button>'
+        );
+      },
+
+      onConfirmBooking: function (slotId, rem, ctx) {
+        var proj = ctx.adapter.getSingleWellnessProject(ctx.getActiveDetailKey(), {
+          city: ctx.state.city,
+          district: '全部区域',
+          sortBy: ctx.state.sortBy
+        });
+        var slotObj = proj && (proj.slots || []).find(function (sl) { return sl.slotId === slotId; });
+        var out = ctx.adapter.bookSlot('wellness', slotId, rem, { slot: slotObj });
+        if (out && typeof out.then === 'function') {
+          out.then(function (res) { handleBookingResult(res, ctx); });
+        } else {
+          handleBookingResult(out, ctx);
+        }
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

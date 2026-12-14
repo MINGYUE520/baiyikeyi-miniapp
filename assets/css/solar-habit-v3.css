@@ -1,0 +1,1458 @@
+/* ==========================================================================
+ * 百医可依 · 节气养生与每日好习惯 V3.1 共享样式表 (solar-habit-v3.css)
+ * 供首页 (index.html) 与节气详情页 (pages/solar-terms/index.html) 共同引用
+ * - 非拉伸宋式馆藏云气弧形外框（ResizeObserver 动态实像素 SVG path + 固定比例云气角饰）
+ * - 节气文化画刊（寒梅覆雪实图 + 天青宣纸雅宋印签缺图降级画刊）
+ * - 宋瓷圆章每日好习惯组件（0/4 至 4/4 动态展开无变形，支持 320–430px）
+ * - 岁时印记册底部弹窗（天青圆形部分印记 / 泥金菱形满格印记 / 无幽灵印记 / 二次确认清除）
+ * ========================================================================== */
+
+/* 1. 纯净宋式海棠内凹双细线外框（九宫格 border-image 无变形拉伸，零云气角饰）
+ * 优化图 song-frame-border.webp 尺寸 760×760，按原 2048px 比例精准换算 slice=115（15.13%），
+ * 确保外线精准贴齐卡片外缘，卡片 0/4 至 4/4 动态变高时四角绝不拉伸变形。 */
+.byky-song-frame {
+  position: relative;
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(24, 53, 61, .05);
+  overflow: visible;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.byky-song-frame::after {
+  content: "";
+  position: absolute;
+  inset: -9.2px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 28px;
+  border-image-source: url("../images/solar-terms/song-frame-border.webp");
+  border-image-slice: 115;
+  border-image-width: 28px;
+  border-image-repeat: stretch;
+  pointer-events: none;
+  user-select: none;
+  z-index: 4;
+}
+
+.byky-song-inner {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* 2. 首页节气文化画刊区（紧凑横幅 124–130px + 标题与阅读本期同行排布） */
+.byky-mag-trigger {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 14px 0;
+  background: transparent;
+  border: 0;
+  color: var(--color-text-primary, #18353D);
+  cursor: pointer;
+  transition: opacity .16s ease;
+}
+
+.byky-mag-trigger:active {
+  opacity: .92
+}
+
+.byky-mag-stage {
+  position: relative;
+  width: 100%;
+  min-height: 126px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #DFF0F4 0%, #ECF7F9 52%, #F7F2E7 100%);
+  border: 1px solid rgba(156, 194, 202, .32);
+  display: flex;
+  align-items: stretch;
+}
+
+.byky-mag-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--motif-xuan-paper);
+  background-size: 64px 64px;
+  opacity: .36;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.byky-mag-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% 48%;
+  z-index: 1;
+  display: block;
+}
+
+.byky-mag-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(96deg,
+      rgba(232, 245, 248, .92) 0%,
+      rgba(239, 248, 250, .78) 42%,
+      rgba(242, 250, 251, .22) 64%,
+      rgba(242, 250, 251, 0) 84%);
+}
+
+/* 缺图降级态：天青宣纸织纹 + 右侧雅宋大字水印 + 泥金竖印签 */
+.byky-mag-stage.is-fallback .byky-mag-photo,
+.byky-mag-stage.is-fallback .byky-mag-veil {
+  display: none
+}
+
+.byky-mag-fallback-mark {
+  display: none;
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.byky-mag-stage.is-fallback .byky-mag-fallback-mark {
+  display: flex
+}
+
+.byky-mag-watermark {
+  font-family: var(--font-serif);
+  font-size: 66px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .08em;
+  color: rgba(38, 106, 122, .13);
+  writing-mode: horizontal-tb;
+}
+
+.byky-mag-vertical-stamp {
+  writing-mode: vertical-rl;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: .18em;
+  color: #7A643C;
+  background: rgba(243, 236, 217, .86);
+  border: 1px solid #D4BE92;
+  border-radius: 4px;
+  padding: 6px 3px;
+}
+
+.byky-mag-overlay {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  max-width: 66%;
+}
+
+.byky-mag-stage.is-fallback .byky-mag-overlay {
+  max-width: 72%
+}
+
+.byky-mag-season-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid rgba(105, 169, 181, .32);
+  color: #266A7A;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.byky-mag-name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.byky-mag-name {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: #18353D;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, .72);
+}
+
+.byky-mag-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: .10em;
+  color: #7A643C;
+  background: rgba(243, 236, 217, .90);
+  border: 1px solid #D4BE92;
+  border-radius: 4px;
+  padding: 1px 6px;
+  flex: none;
+}
+
+.byky-mag-date {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 17px;
+  color: #334F56;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+.byky-mag-poetic {
+  margin-top: 1px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 19px;
+  color: #18353D;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+/* 标题与「阅读本期 >」单行 Flex 布局（零废话精简） */
+.byky-mag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 2px;
+}
+
+.byky-mag-title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 700;
+  color: #18353D;
+  letter-spacing: .01em;
+}
+
+.byky-mag-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 12px 7px 14px;
+  border-radius: 999px;
+  background: #266A7A;
+  color: #FFFFFF;
+  font-size: var(--fs-pill-btn, 14px);
+  line-height: var(--lh-pill-btn, 20px);
+  font-weight: 500;
+  letter-spacing: .02em;
+  box-shadow: 0 2px 8px rgba(38, 106, 122, .22);
+  white-space: nowrap;
+}
+
+.byky-mag-cta svg {
+  width: 14px;
+  height: 14px;
+  flex: none
+}
+
+/* 3. 宋式细线与泥金菱形衔接分隔线（轻盈气口） */
+.byky-song-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  margin: 12px 0 10px;
+}
+
+.byky-song-divider-line {
+  flex: 1;
+  height: 1px
+}
+
+.byky-song-divider-line.is-left {
+  background: linear-gradient(90deg, rgba(105, 169, 181, 0) 0%, rgba(105, 169, 181, .38) 100%)
+}
+
+.byky-song-divider-line.is-right {
+  background: linear-gradient(270deg, rgba(105, 169, 181, 0) 0%, rgba(105, 169, 181, .38) 100%)
+}
+
+.byky-song-divider-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(212, 190, 146, .82);
+  flex: none
+}
+
+.byky-song-divider-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid #D4BE92;
+  background: rgba(243, 236, 217, .94);
+  flex: none
+}
+
+/* 4. 每日好习惯共享组件（进度胶囊合并进标题行 + 紧凑圆章 + 单行引导/紧凑惊喜卡） */
+.byky-habit-zone {
+  padding: 0 14px 15px;
+  min-width: 0;
+}
+
+.byky-habit-zone.is-standalone {
+  padding-top: 14px;
+}
+
+.byky-habit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.byky-habit-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.byky-habit-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 17.5px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #18353D;
+  white-space: nowrap;
+}
+
+.byky-habit-title::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: #266A7A;
+  flex: none;
+}
+
+.byky-habit-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #E8F4F6;
+  color: #266A7A;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.byky-habit-zone.is-full .byky-habit-count-pill {
+  background: #FAF4E6;
+  color: #7A643C;
+  border: 1px solid rgba(212, 190, 146, .62);
+}
+
+.byky-habit-record-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 28px;
+  padding: 2px 2px 2px 6px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #266A7A;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.byky-habit-record-btn:hover,
+.byky-habit-record-btn:active {
+  background: rgba(105, 169, 181, .12)
+}
+
+.byky-habit-record-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none
+}
+
+/* 四枚宋瓷工笔圆章（52×52 单圈圆章容器 + 38×38 工笔图标正片叠底融合 + 视觉重心逐枚校准） */
+.byky-habit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.byky-habit-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 2px 2px 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: center;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 未点亮态：纯白底 #FFFFFF + 1px 天青细圆框 #9CC2CA + 无角标 */
+.byky-habit-seal {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: visible;
+  background: #FFFFFF;
+  border: 1px solid #9CC2CA;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+
+.byky-habit-seal-clip {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.byky-habit-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center center;
+  opacity: .76;
+  filter: saturate(.55);
+  transition: opacity .25s ease, filter .25s ease, transform .25s ease;
+}
+
+.byky-habit-img.is-missing {
+  display: none
+}
+
+/* 四枚工笔图标视觉体量与重心精细校准 */
+.byky-habit-img--sleep {
+  transform: scale(1.28) translateY(-1px)
+}
+
+.byky-habit-img--diet {
+  transform: scale(1.34)
+}
+
+.byky-habit-img--activity {
+  transform: scale(1.40) translateY(-1px)
+}
+
+.byky-habit-img--mood {
+  transform: scale(1.30) translateY(1px)
+}
+
+/* 未点亮无角标；已点亮浮现深石青 #266A7A 圆形微标 + 纯白勾选（z-index: 2 不被裁切） */
+.byky-habit-mark {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #266A7A;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(24, 53, 61, .18);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(.45);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+.byky-habit-mark svg {
+  width: 9.5px;
+  height: 9.5px;
+  color: #FFFFFF;
+}
+
+.byky-habit-label {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #18353D;
+  white-space: nowrap;
+}
+
+.byky-habit-sub {
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #7C9AA3;
+  white-space: nowrap;
+}
+
+/* 已点亮态：柔和宣纸泥金底 #FAF4E6 + 1px 宋瓷泥金线圈 #D4BE92 + 工笔原色满饱和 + 深石青 #266A7A 勾选微标 */
+.byky-habit-item[aria-pressed="true"] .byky-habit-seal {
+  background: #FAF4E6;
+  border-color: #D4BE92;
+  box-shadow: 0 2px 8px rgba(212, 190, 146, .18);
+}
+
+.byky-habit-item[aria-pressed="true"] .byky-habit-img {
+  opacity: 1;
+  filter: none;
+}
+
+.byky-habit-item[aria-pressed="true"] .byky-habit-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.byky-habit-item[aria-pressed="true"] .byky-habit-label {
+  color: #18353D
+}
+
+.byky-habit-item[aria-pressed="true"] .byky-habit-sub {
+  color: #334F56
+}
+
+/* 4/4 满格态：外缘泛起柔和宋瓷泥金微光，与底部今日小惊喜泥金卡片呼应 */
+.byky-habit-zone.is-full .byky-habit-item[aria-pressed="true"] .byky-habit-seal {
+  box-shadow: 0 0 0 3px rgba(212, 190, 146, .24);
+}
+
+/* 轻量点亮反馈与首次满格微光动画 */
+.byky-habit-item.is-pop .byky-habit-seal {
+  animation: bykySealPop 240ms cubic-bezier(.22, 1, .36, 1)
+}
+
+.byky-habit-item.is-celebrate .byky-habit-seal {
+  animation: bykySealWave 440ms cubic-bezier(.22, 1, .36, 1) var(--wave-delay, 0ms)
+}
+
+@keyframes bykySealPop {
+  0% {
+    transform: scale(1)
+  }
+
+  35% {
+    transform: scale(.93)
+  }
+
+  72% {
+    transform: scale(1.05)
+  }
+
+  100% {
+    transform: scale(1)
+  }
+}
+
+@keyframes bykySealWave {
+  0% {
+    transform: translateY(0) scale(1)
+  }
+
+  45% {
+    transform: translateY(-3px) scale(1.06)
+  }
+
+  100% {
+    transform: translateY(0) scale(1)
+  }
+}
+
+/* 0/4–3/4 单行紧凑提示条（绝无第二行辅助说明） */
+.byky-habit-feedback {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #F6FAFB;
+  border: 1px solid rgba(156, 194, 202, .32);
+  text-align: center;
+}
+
+.byky-habit-feedback-main {
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #18353D;
+  word-break: break-word;
+}
+
+/* 4/4 今日满格 · 紧凑宣纸泥金小惊喜（#FAF5E8 底 + 1px #DECBA4 细框 + #18353D 古墨青内文 + 纯白泥金描边换一句） */
+.byky-habit-reward {
+  position: relative;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #FAF5E8;
+  border: 1px solid #DECBA4;
+  overflow: hidden;
+}
+
+.byky-habit-reward.is-celebrate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 80%);
+  transform: translateX(-120%);
+  animation: bykyGoldShimmer 760ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes bykyGoldShimmer {
+  0% {
+    transform: translateX(-120%)
+  }
+
+  100% {
+    transform: translateX(120%)
+  }
+}
+
+.byky-reward-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.byky-reward-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.byky-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #7A643C;
+  color: #FFFFFF;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.byky-reward-title {
+  font-size: 13.5px;
+  line-height: 19px;
+  font-weight: 700;
+  color: #18353D;
+  white-space: nowrap;
+}
+
+.byky-reward-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #D4BE92;
+  color: #7A643C;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.byky-reward-next:hover,
+.byky-reward-next:active {
+  background: #FBF8F0
+}
+
+.byky-reward-text {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #18353D;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.byky-storage-warn {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #FBF8F0;
+  border: 1px solid rgba(212, 190, 146, .72);
+  color: #7A643C;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* 5. 岁时印记册底部弹窗（首页与详情页共用） */
+.byky-history-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(24, 53, 61, .40);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0;
+}
+
+.byky-history-backdrop[hidden] {
+  display: none !important
+}
+
+.byky-history-sheet {
+  width: 100%;
+  max-width: 430px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid rgba(105, 169, 181, .32);
+  box-shadow: 0 -8px 36px rgba(24, 53, 61, .16);
+  padding: 16px 16px calc(22px + var(--eff-safe-bottom, 0px));
+  color: #18353D;
+}
+
+.byky-history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(105, 169, 181, .16);
+}
+
+.byky-history-title-wrap {
+  min-width: 0
+}
+
+.byky-history-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.byky-history-title-line h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: #18353D;
+}
+
+.byky-history-subtitle {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: #F3ECD9;
+  border: 1px solid #D4BE92;
+  color: #7A643C;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.byky-history-intro {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: #7C9AA3;
+}
+
+.byky-history-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #F3F8F9;
+  border: 1px solid rgba(105, 169, 181, .24);
+  color: #18353D;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+}
+
+.byky-history-close svg {
+  width: 18px;
+  height: 18px
+}
+
+.byky-history-banner {
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #F3F8F9;
+  border: 1px solid rgba(105, 169, 181, .22);
+  font-size: 13px;
+  line-height: 19px;
+  color: #334F56;
+}
+
+/* 月历控制栏与网格 */
+.byky-cal-box {
+  margin-top: 12px;
+  padding: 12px 10px 10px;
+  border-radius: 14px;
+  background: #F7FBFC;
+  border: 1px solid rgba(105, 169, 181, .22);
+}
+
+.byky-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.byky-cal-month {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  color: #18353D;
+}
+
+.byky-cal-navbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(105, 169, 181, .32);
+  color: #266A7A;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.byky-cal-navbtn:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+.byky-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.byky-cal-weekdays span {
+  font-size: 12px;
+  line-height: 20px;
+  color: #7C9AA3;
+}
+
+.byky-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.byky-cal-cell {
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 2px;
+  color: #18353D;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+.byky-cal-cell.is-empty {
+  pointer-events: none
+}
+
+.byky-cal-cell.is-future {
+  color: rgba(124, 154, 163, .45);
+  cursor: not-allowed;
+}
+
+.byky-cal-cell.is-today {
+  border-color: #266A7A;
+  background: rgba(224, 242, 246, .36);
+}
+
+.byky-cal-cell.is-selected {
+  background: #E0F2F6;
+  border-color: #266A7A;
+  box-shadow: 0 0 0 1px #266A7A inset;
+}
+
+.byky-cal-daynum {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.byky-cal-stamp {
+  height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 不同形状+色彩区分印记：1-3 项为天青圆形印记，4 项为宋瓷泥金菱形印记，0 项空白 */
+.byky-stamp-partial {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #69A9B5;
+  box-shadow: 0 0 0 1.5px rgba(105, 169, 181, .26);
+  display: block;
+}
+
+.byky-stamp-full {
+  width: 7.5px;
+  height: 7.5px;
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  background: #D4BE92;
+  border: 1px solid #9D824E;
+  display: block;
+}
+
+.byky-cal-legend {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(105, 169, 181, .16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  line-height: 18px;
+  color: #7C9AA3;
+}
+
+.byky-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.byky-legend-today {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1.4px solid #266A7A;
+  display: inline-block;
+}
+
+/* 选中日期详情区 */
+.byky-day-detail {
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(105, 169, 181, .28);
+}
+
+.byky-day-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.byky-day-detail-date {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+  color: #18353D;
+}
+
+.byky-day-detail-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.byky-day-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  background: #E8F4F6;
+  color: #266A7A;
+}
+
+.byky-day-tag.is-gold {
+  background: #F3ECD9;
+  color: #7A643C;
+  border: 1px solid rgba(212, 190, 146, .72);
+}
+
+.byky-day-habits {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.byky-day-habit-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px 7px;
+  border-radius: 11px;
+  background: #F6FAFB;
+  border: 1px solid rgba(156, 194, 202, .28);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #7C9AA3;
+}
+
+.byky-day-habit-chip.is-done {
+  background: #FCF8EE;
+  border-color: rgba(212, 190, 146, .62);
+  color: #18353D;
+  font-weight: 600;
+}
+
+.byky-day-habit-seal {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: visible;
+  background: #FFFFFF;
+  border: 1px solid #9CC2CA;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+
+.byky-day-habit-chip.is-done .byky-day-habit-seal {
+  background: #FAF4E6;
+  border-color: #D4BE92;
+}
+
+.byky-day-habits.is-day-full .byky-day-habit-chip.is-done .byky-day-habit-seal {
+  box-shadow: 0 0 0 3px rgba(212, 190, 146, .24);
+}
+
+.byky-day-habit-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center center;
+  opacity: .76;
+  filter: saturate(.55);
+}
+
+.byky-day-habit-img.is-missing {
+  display: none
+}
+
+.byky-day-habit-chip.is-done .byky-day-habit-img {
+  opacity: 1;
+  filter: none;
+}
+
+.byky-day-habit-mark {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #266A7A;
+  border: 1.2px solid #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+
+.byky-day-habit-mark svg {
+  width: 7.5px;
+  height: 7.5px;
+  color: #FFFFFF;
+}
+
+.byky-day-habit-name {
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+.byky-day-habit-chip small {
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #7C9AA3;
+  font-weight: 400;
+}
+
+.byky-day-habit-chip.is-done small {
+  color: #266A7A;
+  font-weight: 500;
+}
+
+.byky-day-note {
+  margin-top: 10px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: #F3F8F9;
+  font-size: 13.5px;
+  line-height: 21px;
+  color: #334F56;
+  word-break: break-word;
+}
+
+.byky-day-note.is-quote {
+  background: linear-gradient(135deg, #F3ECD9 0%, #FBF8F0 100%);
+  border: 1px solid #D4BE92;
+  color: #4A3E2A;
+}
+
+.byky-day-note-title {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  color: #7A643C;
+  margin-bottom: 3px;
+}
+
+/* 可展开记录管理面板 + 二次确认清除 */
+.byky-manage-panel {
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(105, 169, 181, .24);
+  background: #F7FBFC;
+  overflow: hidden;
+}
+
+.byky-manage-panel summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px;
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #334F56;
+  cursor: pointer;
+}
+
+.byky-manage-panel summary::-webkit-details-marker {
+  display: none
+}
+
+.byky-manage-body {
+  padding: 0 13px 13px;
+  border-top: 1px solid rgba(105, 169, 181, .16);
+}
+
+.byky-privacy-text {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 19px;
+  color: #7C9AA3;
+}
+
+.byky-clear-trigger {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #D4BE92;
+  color: #7A643C;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.byky-clear-confirm {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #FBF8F0;
+  border: 1px solid #D4BE92;
+}
+
+.byky-clear-confirm p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: #4A3E2A;
+}
+
+.byky-clear-actions {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.byky-btn-cancel {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(105, 169, 181, .34);
+  color: #334F56;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.byky-btn-danger {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #7A643C;
+  border: 0;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.byky-clear-msg {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #266A7A;
+  font-weight: 500;
+}
+
+.byky-clear-msg.is-error {
+  color: #7A643C
+}
+
+/* 6. 窄屏响应保护（320px–375px 绝不截断、不挤爆、九宫格海棠双细线绝不变形） */
+@media(max-width:380px) {
+  .byky-mag-trigger {
+    padding: 13px 13px 0
+  }
+
+  .byky-mag-stage {
+    min-height: 124px
+  }
+
+  .byky-mag-overlay {
+    max-width: 72%;
+    padding: 10px 13px
+  }
+
+  .byky-mag-name {
+    font-size: 28px;
+    line-height: 32px
+  }
+
+  .byky-mag-row {
+    gap: 10px;
+    margin-top: 11px
+  }
+
+  .byky-mag-title {
+    font-size: 17px;
+    line-height: 24px
+  }
+
+  .byky-habit-zone {
+    padding: 0 13px 14px
+  }
+
+  .byky-habit-zone.is-standalone {
+    padding-top: 13px
+  }
+
+  .byky-habit-grid {
+    gap: 6px
+  }
+
+  .byky-habit-seal {
+    width: 50px;
+    height: 50px
+  }
+
+  .byky-habit-img {
+    width: 36px;
+    height: 36px
+  }
+}
+
+@media(max-width:345px) {
+  .byky-mag-trigger {
+    padding: 12px 12px 0
+  }
+
+  .byky-mag-overlay {
+    max-width: 78%;
+    padding: 9px 11px
+  }
+
+  .byky-mag-name {
+    font-size: 26px;
+    line-height: 30px
+  }
+
+  .byky-mag-watermark {
+    font-size: 48px
+  }
+
+  .byky-mag-row {
+    gap: 8px;
+    margin-top: 10px
+  }
+
+  .byky-mag-title {
+    font-size: 16px;
+    line-height: 22px
+  }
+
+  .byky-mag-cta {
+    padding: 6px 10px 6px 12px;
+    font-size: 13px;
+    line-height: 18px
+  }
+
+  .byky-habit-zone {
+    padding: 0 11px 13px
+  }
+
+  .byky-habit-zone.is-standalone {
+    padding-top: 12px
+  }
+
+  .byky-habit-title {
+    font-size: 16px;
+    line-height: 22px
+  }
+
+  .byky-habit-head-left {
+    gap: 5px
+  }
+
+  .byky-habit-count-pill {
+    padding: 1px 6px;
+    font-size: 12px
+  }
+
+  .byky-habit-record-btn {
+    font-size: 13px
+  }
+
+  .byky-habit-grid {
+    gap: 4px
+  }
+
+  .byky-habit-seal {
+    width: 46px;
+    height: 46px
+  }
+
+  .byky-habit-img {
+    width: 34px;
+    height: 34px
+  }
+
+  .byky-habit-label {
+    font-size: 13px
+  }
+
+  .byky-day-habits {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+  .byky-habit-item.is-pop .byky-habit-seal,
+  .byky-habit-item.is-celebrate .byky-habit-seal,
+  .byky-habit-reward.is-celebrate::after {
+    animation: none !important;
+  }
+}
