@@ -770,8 +770,8 @@ showFee: true,
 isVariable: true,
 isZero: false,
 feeAmountText: '',
-feeText: '诊查费以所选排班为准',
-feeNote: '不同排班时段诊查费不同'
+feeText: '挂号费以所选排班为准',
+feeNote: '不同排班时段挂号费不同'
 };
 }
 var effectiveFee = distinctFees.length === 1 ? distinctFees[0] : siteFee;
@@ -788,8 +788,8 @@ showFee: true,
 isVariable: false,
 isZero: true,
 feeAmountText: amtText,
-feeText: '诊查费 ' + amtText + '（免诊查费）',
-feeNote: '免诊查费'
+feeText: '挂号费 ' + amtText + '（免挂号费）',
+feeNote: '免挂号费'
 };
 }
 return {
@@ -800,7 +800,7 @@ showFee: true,
 isVariable: false,
 isZero: false,
 feeAmountText: amtText,
-feeText: '诊查费 ' + amtText,
+feeText: '挂号费 ' + amtText,
 feeNote: ''
 };
 }
@@ -1680,7 +1680,7 @@ storeId: sl && sl.storeId ? sl.storeId : (site.storeId || ''),
 doctorId: sl && sl.doctorId ? sl.doctorId : (doctorId || ''),
 resolvedFeeYuan: slFee,
 resolvedFeeText: slFee !== null
-? (slFee === 0 ? '诊查费 ¥0（免诊查费）' : ('诊查费 ' + formatFeeAmount(slFee)))
+? (slFee === 0 ? '挂号费 ¥0（免挂号费）' : ('挂号费 ' + formatFeeAmount(slFee)))
 : ''
 });
 })
@@ -1831,7 +1831,7 @@ storeId: rawSite.storeId || '',
 doctorId: doc.doctorId || '',
 resolvedFeeYuan: slFee,
 resolvedFeeText: slFee !== null
-? (slFee === 0 ? '诊查费 ¥0（免诊查费）' : ('诊查费 ' + formatFeeAmount(slFee)))
+? (slFee === 0 ? '挂号费 ¥0（免挂号费）' : ('挂号费 ' + formatFeeAmount(slFee)))
 : ''
 });
 });

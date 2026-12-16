@@ -756,10 +756,11 @@ homeDirections: [
 featuredServicePreview: global.BYKYRuntime?.isInternalPreview()
 ? {
 isPrototypeData: true,
-featuredServiceName: '藏医特色诊疗',
+featureTitle: '藏医特色诊疗',
 medicalCategory: '民族医',
 institutionCategory: '卫生院',
-featuredTechniques: [
+featureServices: [],
+featureTechniques: [
 { id: 'tibetan_medicated_bath', name: '藏药浴' },
 { id: 'tibetan_external_compress', name: '藏药外敷' },
 { id: 'tibetan_moxibustion', name: '藏医灸法' }
@@ -776,9 +777,57 @@ doctors: GANZIHE_PREVIEW_AVATARS
 }
 : null
 },
-{ institutionId: 'inst-shanyuan' },
-{ institutionId: 'inst-renhe-qy' },
-{ institutionId: 'inst-xinglin-jj' }
+{
+institutionId: 'inst-shanyuan',
+featuredServicePreview: global.BYKYRuntime?.isInternalPreview()
+? {
+isPrototypeData: true,
+featureTitle: '肝病诊疗 · 肾病诊疗',
+medicalCategory: '',
+institutionCategory: '中医诊所',
+featureServices: [
+{ id: 'thousand_herb_pharmacy', name: '千味药房' },
+{ id: 'herbal_decoction', name: '中药代煎' }
+],
+featureTechniques: []
+}
+: null
+},
+{
+institutionId: 'inst-renhe-qy',
+featuredServicePreview: global.BYKYRuntime?.isInternalPreview()
+? {
+isPrototypeData: true,
+featureTitle: '中医内科 · 针灸科',
+medicalCategory: '',
+institutionCategory: '中医门诊部',
+featureServices: [],
+featureTechniques: [
+{ id: 'buccal_acupuncture', name: '颊针疗法' },
+{ id: 'moxibustion', name: '艾灸' },
+{ id: 'tuina_bonesetting', name: '推拿正骨' }
+]
+}
+: null
+},
+{
+institutionId: 'inst-xinglin-jj',
+featuredServicePreview: global.BYKYRuntime?.isInternalPreview()
+? {
+isPrototypeData: true,
+featureTitle: '中医骨伤 · 体质调理',
+medicalCategory: '',
+institutionCategory: '中医诊所',
+featureServices: [],
+featureTechniques: [
+{ id: 'pediatric_tuina', name: '小儿推拿' },
+{ id: 'guasha', name: '刮痧' },
+{ id: 'cupping', name: '拔罐' },
+{ id: 'suspended_moxibustion', name: '悬灸' }
+]
+}
+: null
+}
 ];
 function getHomeDutyPreview(clinic) {
 var preview = clinic.homeDutyPreview;
@@ -815,31 +864,35 @@ return name ? { id: id || name, name: name } : null;
 }).filter(Boolean);
 }
 function resolveFeaturedServiceMeta(clinic) {
-if (!clinic || typeof clinic !== 'object') {
-return { featuredServiceName: '', medicalCategory: '', institutionCategory: '', featuredTechniques: [], isPrototypeData: false };
-}
+var empty = { featureTitle: '', medicalCategory: '', institutionCategory: '', featureServices: [], featureTechniques: [], featuredTechLabel: '特色技术', featuredItems: [], isPrototypeData: false };
+if (!clinic || typeof clinic !== 'object') return empty;
 var isProd = Boolean(global.BYKYRuntime && typeof global.BYKYRuntime.isProduction === 'function' && global.BYKYRuntime.isProduction());
 var isApprovedFormal = clinic.featuredServiceConfirmed === true && clinic.featuredServiceApproved === true;
+var src = null;
+var isProto = false;
 if (isApprovedFormal) {
-return {
-featuredServiceName: String(clinic.featuredServiceName || '').trim(),
-medicalCategory: String(clinic.medicalCategory || '').trim(),
-institutionCategory: String(clinic.institutionCategory || '').trim(),
-featuredTechniques: normalizeFeaturedTagItems(clinic.featuredTechniques),
-isPrototypeData: false
-};
+src = clinic;
+} else if (!isProd && global.BYKYRuntime?.isInternalPreview() && clinic.featuredServicePreview && typeof clinic.featuredServicePreview === 'object') {
+src = clinic.featuredServicePreview;
+isProto = true;
 }
-if (!isProd && global.BYKYRuntime?.isInternalPreview() && clinic.featuredServicePreview && typeof clinic.featuredServicePreview === 'object') {
-var preview = clinic.featuredServicePreview;
+if (!src) return empty;
+var featureTitle = String(src.featureTitle || src.featuredServiceName || '').trim();
+var services = normalizeFeaturedTagItems(src.featureServices);
+var techniques = normalizeFeaturedTagItems(src.featureTechniques);
+var hasServices = services.length > 0;
+var label = hasServices ? '特色服务' : (String(src.featuredTechLabel || '特色技术').trim() || '特色技术');
+var items = hasServices ? services : techniques;
 return {
-featuredServiceName: String(preview.featuredServiceName || '').trim(),
-medicalCategory: String(preview.medicalCategory || '').trim(),
-institutionCategory: String(preview.institutionCategory || '').trim(),
-featuredTechniques: normalizeFeaturedTagItems(preview.featuredTechniques),
-isPrototypeData: true
+featureTitle: featureTitle,
+medicalCategory: String(src.medicalCategory || '').trim(),
+institutionCategory: String(src.institutionCategory || '').trim(),
+featureServices: services,
+featureTechniques: techniques,
+featuredTechLabel: label,
+featuredItems: items,
+isPrototypeData: isProto
 };
-}
-return { featuredServiceName: '', medicalCategory: '', institutionCategory: '', featuredTechniques: [], isPrototypeData: false };
 }
 function getHomeClinics() {
 var records = VERIFIED_REAL_HOME_CLINICS.concat(INTERNAL_PREVIEW_HOME_CLINICS);

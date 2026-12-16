@@ -313,6 +313,9 @@ institutionDirections: [
 { id: 'chronic_gastritis', name: '慢性胃炎', type: 'condition' },
 { id: 'fatty_liver', name: '脂肪肝', type: 'condition' }
 ],
+featureTitle: '肝病诊疗 · 肾病诊疗',
+featureServices: ['千味药房', '中药代煎'],
+featureTechniques: [],
 coverPhotoUrl: '../../assets/images/institutions/clinic-01.webp',
 logoUrl: SHANYUAN_LOGO,
 isPrototypeData: true
@@ -348,6 +351,9 @@ institutionDirections: [
 { id: 'dysmenorrhea', name: '痛经', type: 'condition' },
 { id: 'insomnia', name: '失眠', type: 'condition' }
 ],
+featureTitle: '中医内科 · 针灸科',
+featureServices: [],
+featureTechniques: ['颊针疗法', '艾灸', '推拿正骨'],
 coverPhotoUrl: '../../assets/images/institutions/clinic-02.webp',
 logoUrl: RENHE_LOGO,
 isPrototypeData: true
@@ -382,6 +388,9 @@ institutionDirections: [
 { id: 'lumbar_muscle_strain', name: '腰肌劳损', type: 'condition' },
 { id: 'constitution_identification', name: '体质辨识与调理', type: 'condition' }
 ],
+featureTitle: '中医骨伤 · 体质调理',
+featureServices: [],
+featureTechniques: ['小儿推拿', '刮痧', '拔罐', '悬灸'],
 coverPhotoUrl: '../../assets/images/institutions/clinic-03.webp',
 logoUrl: XINGLIN_LOGO,
 isPrototypeData: true
@@ -591,6 +600,13 @@ departments: ['藏医科'],
 licensedDepartments: ['藏医科'],
 clinicalDirections: ['藏医诊疗'],
 institutionDirections: ['藏医诊疗'],
+featuredServicePreview: global.BYKYRuntime && global.BYKYRuntime.isInternalPreview && global.BYKYRuntime.isInternalPreview()
+? {
+featureTitle: '藏医特色诊疗',
+featureServices: [],
+featureTechniques: ['藏药浴', '藏药外敷', '藏医灸法']
+}
+: null,
 coverPhotoUrl: '../../assets/images/institutions/ganzihe-health-center.webp',
 coverPhotoPosition: '53% 75%',
 logoUrl: CLINIC_PLACEHOLDER_LOGO,
@@ -1891,7 +1907,7 @@ doctors: [],
 allDoctors: item.schedule.allDoctors,
 text: '明日09:00起可约',
 slotLabel: '明日09:00起可约',
-ctaLabel: '去预约',
+ctaLabel: '去挂号',
 ctaVariant: 'primary',
 ctaAction: 'book',
 bookableToday: false,

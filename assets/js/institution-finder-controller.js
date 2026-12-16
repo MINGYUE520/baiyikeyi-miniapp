@@ -824,6 +824,26 @@ var coverPosStyle = inst.coverPhotoPosition ? ' style="object-position:' + esc(i
 var coverHtml = inst.coverPhotoUrl
 ? '<img class="inst-cover-img" src="' + esc(coverSrc) + '"' + coverPosStyle + ' alt="' + esc(inst.name) + '"/>'
 : '<img class="inst-cover-logo" src="' + esc(coverSrc) + '" alt="' + esc(inst.name) + '"/>';
+var detailFeaturedRowHtml = '';
+if (!isWell) {
+var isPreviewMode = Boolean(global.BYKYRuntime && typeof global.BYKYRuntime.isInternalPreview === 'function' && global.BYKYRuntime.isInternalPreview());
+var featSrc = (inst.featuredServiceConfirmed === true && inst.featuredServiceApproved === true)
+? inst
+: (isPreviewMode ? (inst.featuredServicePreview || (inst.isPrototypeData ? inst : null)) : null);
+if (featSrc) {
+var fTitle = featSrc.featureTitle || featSrc.featuredServiceName || '';
+if (fTitle) {
+detailFeaturedRowHtml += '<div class="detail-kv-row"><span class="detail-kv-k">特色方向</span><span class="detail-kv-v">' + esc(fTitle) + '</span></div>';
+}
+var fSvcs = Array.isArray(featSrc.featureServices) ? featSrc.featureServices : [];
+var fTechs = Array.isArray(featSrc.featureTechniques) ? featSrc.featureTechniques : [];
+var fItems = fSvcs.length ? fSvcs : fTechs;
+if (fItems.length) {
+var techLbl = fSvcs.length ? '特色服务' : (featSrc.featuredTechLabel || '特色技术');
+detailFeaturedRowHtml += '<div class="detail-kv-row"><span class="detail-kv-k">' + esc(techLbl) + '</span><span class="detail-kv-v">' + esc(fItems.map(function (t) { return typeof t === 'string' ? t : (t.name || t.id || ''); }).filter(Boolean).join(' · ')) + '</span></div>';
+}
+}
+}
 var detailDirsRowHtml = '';
 if (!isWell && Array.isArray(inst.directionItems) && inst.directionItems.length) {
 var iidAttr = esc(inst.institutionId || inst.id);
@@ -864,6 +884,7 @@ noticeBanner +
 (hours.visible ? '<div class="detail-kv-row"><span class="detail-kv-k">营业时间</span><span class="detail-kv-v">' + esc(hours.text) + '</span></div>' : '') +
 phoneRow +
 detailDirsRowHtml +
+detailFeaturedRowHtml +
 '</div>' +
 '</section>' +
 scheduleSectionHtml;

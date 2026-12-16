@@ -214,7 +214,7 @@ return '<span class="doc-dir-tag' + (isHit ? ' is-matched' : '') + '">' + esc(dn
 : '';
 var orgLine = [currentInst ? currentInst.name : doc.institutionName, doc.department].filter(Boolean).join(' · ');
 var isBookable = Boolean(status.hasBookableSlots);
-var ctaLabel = isBookable ? '去预约' : '查看详情';
+var ctaLabel = isBookable ? '去挂号' : '查看详情';
 var ctaCls = 'doc-book-cta' + (isBookable ? '' : ' is-outline');
 return (
 '<article class="doc-card" data-doctor-id="' + esc(doc.doctorId) + '" data-institution-id="' + esc(currentInst ? currentInst.institutionId : state.institutionId) + '" data-match-level="' + esc(doc.matchLevel || 'all') + '">' +
